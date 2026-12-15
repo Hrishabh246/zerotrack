@@ -83,6 +83,48 @@ docker run -d --name zerotrack -p 9100:8080 \
 📘 Full day-to-day guide (ports, firewall, stop/start, password reset,
 complete removal): see **[HOW-TO-RUN.txt](HOW-TO-RUN.txt)**.
 
+## 🔄 Update to the latest version
+
+```bash
+podman pull ghcr.io/hrishabh246/zerotrack     # or: docker pull ...
+podman stop zerotrack && podman rm zerotrack  # remove old container
+# then run the install command again from the top of this page
+```
+
+Your data is safe — it lives in the `zt-data` / `zt-backups` volumes,
+not in the container. Updating never touches it.
+
+## 💥 Remove everything (complete uninstall)
+
+Stopping is NOT deleting. To remove ZeroTrack **and all its data + backups**:
+
+```bash
+# 1. remove the container
+podman stop zerotrack && podman rm zerotrack      # or: docker ...
+
+# 2. remove the storage (your database + backup ZIPs live here)
+podman volume rm zt-data zt-backups               # or: docker volume rm ...
+
+# 3. (optional) free disk space — remove the downloaded image
+podman rmi ghcr.io/hrishabh246/zerotrack          # or: docker rmi ...
+```
+
+⚠️ After step 2 your financial data is **gone forever** (no recovery).
+Download a backup ZIP first (Settings → Backups) if you might need it.
+
+Verify it's all gone:
+```bash
+podman ps -a | grep zerotrack ; podman volume ls | grep zt-   # both should show nothing
+```
+
+## 🔁 Day-to-day commands
+
+```bash
+podman stop zerotrack      # stop
+podman start zerotrack     # start (same port + data return)
+podman logs -f zerotrack   # watch logs
+```
+
 ## Run without Docker (Node.js)
 
 Requires Node.js 20+.
