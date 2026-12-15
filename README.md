@@ -165,46 +165,29 @@ not in the container. Updating never touches it.
 
 Stopping is NOT deleting. To remove ZeroTrack **and all its data + backups**:
 
-**1. Remove the container:**
+⚠️ Warning: after removing the storage, your financial data is **gone forever** (no recovery).
+Download a backup ZIP first (Settings → Backups) if you might need it.
 
-**Podman:**
+**If you use Podman** (all three commands together):
 ```bash
 podman stop zerotrack && podman rm zerotrack
-```
-
-**Docker:**
-```bash
-docker stop zerotrack && docker rm zerotrack
-```
-
-**2. Remove the storage** (your database + backup ZIPs live here):
-
-**Podman:**
-```bash
 podman volume rm zt-data zt-backups
-```
-
-**Docker:**
-```bash
-docker volume rm zt-data zt-backups
-```
-
-**3. (Optional) Free disk space — remove the downloaded image:**
-
-**Podman:**
-```bash
 podman rmi ghcr.io/hrishabh246/zerotrack
 ```
 
-**Docker:**
+**If you use Docker** (all three commands together):
 ```bash
+docker stop zerotrack && docker rm zerotrack
+docker volume rm zt-data zt-backups
 docker rmi ghcr.io/hrishabh246/zerotrack
 ```
 
-⚠️ After step 2 your financial data is **gone forever** (no recovery).
-Download a backup ZIP first (Settings → Backups) if you might need it.
+What each line does:
+1. Remove the container
+2. Remove the storage (your database + backup ZIPs live here)
+3. (Optional) Free disk space — remove the downloaded image
 
-**Verify it's all gone** (both should show nothing):
+**Verify it's all gone** (should show nothing):
 
 **Podman:**
 ```bash
