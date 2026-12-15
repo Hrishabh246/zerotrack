@@ -127,6 +127,43 @@ podman run -d --name zerotrack -p 9100:8080 -v zt-data:/data -v zt-backups:/back
 docker run -d --name zerotrack -p 9100:8080 -v zt-data:/data -v zt-backups:/backups --restart unless-stopped zerotrack
 ```
 
+📝 **Note:** the examples use port **9100**. If 9100 is busy on your machine,
+change the LEFT number in `-p 9100:8080` to any free port — the RIGHT side
+(8080) always stays the same. See "Change the port" below.
+
+## 🔌 Change the port (if 9100 is busy)
+
+The rule: `-p <YOUR-PORT>:8080` — left = what you type in the browser,
+right = always 8080 (the app's internal port). Example: `-p 8081:8080`
+→ open `http://localhost:8081`.
+
+**Linux / macOS (Podman):**
+```bash
+podman stop zerotrack && podman rm zerotrack
+podman run -d --name zerotrack -p 8081:8080 -v zt-data:/data -v zt-backups:/backups --restart unless-stopped ghcr.io/hrishabh246/zerotrack
+```
+
+**Linux / macOS (Docker):**
+```bash
+docker stop zerotrack && docker rm zerotrack
+docker run -d --name zerotrack -p 8081:8080 -v zt-data:/data -v zt-backups:/backups --restart unless-stopped ghcr.io/hrishabh246/zerotrack
+```
+
+**Windows (PowerShell — Podman or Docker, same command):**
+```powershell
+podman stop zerotrack; podman rm zerotrack
+podman run -d --name zerotrack -p 8081:8080 -v zt-data:/data -v zt-backups:/backups --restart unless-stopped ghcr.io/hrishabh246/zerotrack
+```
+```powershell
+docker stop zerotrack; docker rm zerotrack
+docker run -d --name zerotrack -p 8081:8080 -v zt-data:/data -v zt-backups:/backups --restart unless-stopped ghcr.io/hrishabh246/zerotrack
+```
+
+**If using the source folder instead (docker-compose.yml):**
+open `docker-compose.yml` in any text editor and change the line
+`- "9100:8080"` to your free port, e.g. `- "8081:8080"` — then run
+`podman compose up -d` (or `docker compose up -d`) again.
+
 📘 Full day-to-day guide (ports, firewall, stop/start, password reset,
 complete removal): see **[HOW-TO-RUN.txt](HOW-TO-RUN.txt)**.
 
