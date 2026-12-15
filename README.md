@@ -8,7 +8,20 @@ No cloud, no API keys, no subscriptions — all your data stays on **your** mach
 
 ![Dashboard](screenshots/dashboard.png)
 
-## 🚀 Get ZeroTrack in 3 steps
+## 🚀 Install in ONE command (no cloning, no building)
+
+The ready-to-run image is published automatically on every update:
+
+```bash
+docker run -d --name zerotrack -p 9100:8080 \
+    -v zt-data:/data -v zt-backups:/backups \
+    --restart unless-stopped \
+    ghcr.io/hrishabh246/zerotrack
+```
+
+Then open **http://localhost:9100**. (Podman users: replace `docker` with `podman`.)
+
+## 🚀 Or get the source in 3 steps
 
 1. **Download** — click the green **Code** button → **Download ZIP**
    (or: `git clone https://github.com/Hrishabh246/zerotrack.git`)
