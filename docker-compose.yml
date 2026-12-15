@@ -1,0 +1,25 @@
+# ZeroTrack by Hrishabh Divya Jha — one-command hosting
+#   docker compose up -d      →  app on http://localhost:8080, data in volumes
+#   podman compose up -d      →  same thing with Podman
+name: zerotrack
+services:
+  zerotrack:
+    build: .
+    image: zerotrack:latest
+    container_name: zerotrack
+    ports:
+      # left side = port you open in the browser (free choice, 9100 avoids clashes)
+      # right side = always 8080 (the app's port inside the container)
+      - "9100:8080"
+    volumes:
+      - zerotrack-data:/data        # SQLite database (all your data)
+      - zerotrack-backups:/backups  # automatic backup ZIPs
+    environment:
+      - PORT=8080
+      - ZEROTRACK_DATA=/data
+      - ZEROTRACK_BACKUPS=/backups
+    restart: unless-stopped
+
+volumes:
+  zerotrack-data:
+  zerotrack-backups:

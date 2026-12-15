@@ -1,0 +1,10 @@
+# keep the image small & clean — never ship local state into the image
+node_modules
+web/dist
+data
+backups
+backups/*
+.git
+*.log
+Dockerfile
+.dockerignore

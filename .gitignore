@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+server/node_modules/
+web/node_modules/
+
+# Builds
+dist/
+web/dist/
+*.tsbuildinfo
+.vite/
+
+# Data & local secrets (never commit)
+data/
+server/data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local data backups & internal notes — NEVER publish
+backups/
+data-backup-*/
+CONTEXT-HANDOFF.md
+HANDOFF-2026-12-14.md

@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/*  ZeroTrack design tokens — dark is the default, light via toggle    */
+/* ------------------------------------------------------------------ */
+:root {
+  --c-bg: #0a0d13;
+  --c-surface: #10151e;
+  --c-raise: #161c28;
+  --c-border: rgba(148, 163, 184, 0.13);
+  --c-text: #e8ecf4;
+  --c-muted: #8b95ab;
+  --c-em: #34d399; /* emerald — income   */
+  --c-ro: #fb7185; /* rose — expenses    */
+  --c-sav: #818cf8; /* indigo — savings  */
+  --c-gold: #fbbf24;
+  --shadow-card: 0 10px 34px rgba(2, 6, 14, 0.45);
+  --glow-em: 0 0 24px rgba(52, 211, 153, 0.22);
+}
+
+[data-theme='light'] {
+  --c-bg: #edf0f7;
+  --c-surface: #ffffff;
+  --c-raise: #f6f8fd;
+  --c-border: rgba(15, 23, 42, 0.1);
+  --c-text: #141a2e;
+  --c-muted: #5d6879;
+  --shadow-card: 0 8px 26px rgba(30, 41, 70, 0.08);
+  --glow-em: 0 0 20px rgba(52, 211, 153, 0.18);
+}
+
+@theme inline {
+  --color-app: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-raise: var(--c-raise);
+  --color-line: var(--c-border);
+  --color-ink: var(--c-text);
+  --color-mut: var(--c-muted);
+  --color-em: var(--c-em);
+  --color-ro: var(--c-ro);
+  --color-sav: var(--c-sav);
+  --color-gold: var(--c-gold);
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* ------------------------------------------------------------------ */
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'cv02', 'cv03';
+}
+
+::selection {
+  background: rgba(52, 211, 153, 0.28);
+}
+
+/* thin, calm scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-border) transparent;
+}
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--c-border);
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Components                                                          */
+/* ------------------------------------------------------------------ */
+.card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.input {
+  appearance: none;
+  background: var(--c-raise);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  color: var(--c-text);
+  /* 16px is the iOS/Safari minimum before it auto-ZOOMS the whole page when a field gets focused on mobile. */
+  font-size: 16px;
+  font-weight: 500;
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.input:focus {
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.14);
+}
+select.input {
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b95ab' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+
+
+/* Mobile nav drawer — CSS-animated so it can never get "stuck" like a framer exit could */
+@keyframes zt-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes zt-slide-in { from { transform: translateX(-100%); opacity: .5; } to { transform: translateX(0); opacity: 1; } }
+.zt-backdrop { animation: zt-fade-in 0.18s ease-out; }
+.zt-drawer   { animation: zt-slide-in 0.26s cubic-bezier(0.32, 0.72, 0, 1); }

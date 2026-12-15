@@ -1,0 +1,42 @@
+# =============================================================================
+# ZeroTrack online builder — by Hrishabh Divya Jha
+# On every push to main (or manual run), GitHub builds the Docker image on
+# their servers and uploads it as a downloadable artifact:
+#   repo → Actions tab → latest run → Artifacts → "zerotrack-image"
+# Downloaders run:  docker load -i zerotrack-image.tar   (or podman load)
+# =============================================================================
+name: Build ZeroTrack image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}   # lets you click "Run workflow" manually too
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # Build the image but do NOT push anywhere — export it as a tar file
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: zerotrack:latest
+          outputs: type=docker,dest=zerotrack-image.tar
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zerotrack-image
+          path: zerotrack-image.tar
+          retention-days: 30

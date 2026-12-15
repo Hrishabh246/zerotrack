@@ -1,0 +1,161 @@
+=========================================================================
+  ZERO TRACK — by Hrishabh Divya Jha
+  How to run in a Docker / Podman container, reachable on your LAN
+=========================================================================
+
+THE 2 PORTS (read this first, it answers most confusion)
+---------------------------------------------------------
+  -p  <HOST port> : <CONTAINER port>
+        HOST port        = the number YOUR devices type into the browser
+                           (this is the one you can choose freely)
+        CONTAINER port   = always 8080  (the app always listens on this inside)
+
+  Example:  -p 9100:8080
+            → from your PC or phone open:  http://<machine-IP>:9100
+  If port 8080 is already used by another container/app, just pick any
+  free number on the left side (here we use 9100). The right side
+  STAYS 8080. That is all "port mapping" means.
+
+-------------------------------------------------------------------------
+STEP 1 — Unzip this folder somewhere, open a terminal INSIDE it
+        (the folder that contains Dockerfile)
+
+STEP 2 — Build the image   (one time only; ~2-4 minutes)
+----------------------------------------------------------
+  docker:     docker build -t zerotrack .
+  podman:     podman build -t zerotrack .
+
+STEP 3 — Run it            (use host port 9100 to avoid your other
+                           things on 8080; change the LEFT number only)
+-------------------------------------------------------------------------
+  docker:
+     docker run -d --name zerotrack \
+        -p 9100:8080 \
+        -v zt-data:/data -v zt-backups:/backups \
+        --restart unless-stopped \
+        zerotrack
+
+  podman:
+     podman run -d --name zerotrack \
+        -p 9100:8080 \
+        -v zt-data:/data -v zt-backups:/backups \
+        --restart unless-stopped \
+        zerotrack
+
+  What each flag does:
+     -d                     run in background
+     --name zerotrack       easy name to use with stop/start later
+     -p 9100:8080           LAN port 9100 → app port 8080 (see above)
+     -v zt-data:/data       your database lives here (safe, survives restarts)
+     -v zt-backups:/backups automatic backup ZIPs live here
+     --restart unless-stopped  app starts again after a reboot
+
+STEP 4 — Open it
+-----------------
+  On the machine itself:    http://localhost:9100
+  From ANY device on your LAN (phone, other PC):
+      http://<THIS-MACHINE-LAN-IP>:9100
+
+  Find this machine's LAN IP:
+     Linux:   hostname -I
+              (or: ip -4 addr | grep inet)
+     Windows: ipconfig        → look for "IPv4"
+  Example: if it says 192.168.1.50  →  phone opens  http://192.168.1.50:9100
+
+  If LAN devices cannot reach it but localhost works: allow the port
+     in the firewall once, e.g.:
+        sudo ufw allow 9100          (Ubuntu)
+        sudo firewall-cmd --add-port=9100/tcp --permanent && \
+             sudo firewall-cmd --reload    (Fedora/Nobara)
+
+DAY-TO-DAY COMMANDS
+-------------------
+  stop:      docker stop zerotrack        /  podman stop zerotrack
+  start:     docker start zerotrack       /  podman start zerotrack   (same port/volumes return)
+  logs:      docker logs -f zerotrack     /  podman logs -f zerotrack
+  remove:    docker stop zerotrack && docker rm zerotrack
+             (your data is NOT lost — it stays in the zt-data volume)
+
+COMPLETE REMOVAL — delete the container AND ALL its data + backups
+-------------------------------------------------------------------
+Stopping is not deleting. To fully remove ZeroTrack and EVERYTHING it
+stored, do BOTH of these. (Do this only when you are SURE you no longer
+need your data, or after you have downloaded a backup ZIP.)
+
+  A) Remove the container:
+       docker:   docker stop zerotrack && docker rm zerotrack
+       podman:   podman stop zerotrack && podman rm zerotrack
+
+  B) Remove its storage (this is where the real data + backups live):
+       docker:   docker volume rm zt-data zt-backups
+       podman:   podman volume rm zt-data zt-backups
+
+  C) (optional, frees disk space) remove the built image:
+       docker:   docker rmi zerotrack
+       podman:   podman rmi zerotrack
+
+  One-line "nuke it all" versions:
+     docker:  docker rm -f zerotrack; docker volume rm zt-data zt-backups; docker rmi zerotrack
+     podman:  podman rm -f zerotrack; podman volume rm zt-data zt-backups; podman rmi zerotrack
+
+  If you ran with a FOLDER (bind mount) instead of named volumes, also delete
+  that folder on disk, e.g.:   rm -rf /path/to/zt-data  (after copying your
+  backup ZIP out if you want to keep anything).
+
+  Verify it's gone:
+     docker:    docker ps -a | grep zerotrack ; docker volume ls | grep zt-
+     podman:    podman ps -a | grep zerotrack ; podman volume ls | grep zt-
+     (both should show nothing)
+
+ONE-COMMAND ALTERNATIVE (needs compose plugin)
+-----------------------------------------------
+  put "ports: - \"9100:8080\"" in docker-compose.yml, then:
+     docker compose up -d        /   podman compose up -d
+
+FIRST START = FRESH APP
+------------------------
+1) Open http://localhost:9100 (or <machine-IP>:9100 from your LAN)
+   → you get the "Create account" screen.
+   Choose YOUR username + password (min 8 chars). It is stored only on
+   THIS machine, never sent anywhere. Only you will know it.
+2) You are in. Bring your old data back with ONE click:
+   Settings → Import file → pick any of your backup ZIPs → done.
+
+FORGOT YOUR USERNAME OR PASSWORD?
+---------------------------------
+  - Username: it is ALWAYS shown on the sign-in screen ("Account: ...").
+    You cannot lose it.
+  - Password: it can NOT be recovered — that is by design (it is stored as
+    a one-way hash, so nobody can read it back). But you do not need to
+    recover it, because YOUR FINANCIAL DATA IS SEPARATE FROM THE PASSWORD.
+    To start fresh with a new username + password WITHOUT losing your data:
+
+      1) Stop the app        :  docker stop zerotrack   /  podman stop zerotrack
+      2) Reset credentials only:
+           from the project folder (running the server directly):
+             node server/src/reset-auth.js
+           inside a container (no access to the volume needed):
+             docker exec zerotrack node server/src/reset-auth.js
+             podman exec zerotrack node server/src/reset-auth.js
+      3) Start the app again  :  docker start zerotrack / podman start zerotrack
+      4) Open the app → "Create account" → set your NEW username + password.
+
+    Your categories, budgets, transactions and investments are all still there.
+    (The reset only deletes the sign-in account — nothing else.)
+
+  - Worst case: no backup AND the data folder is gone too (e.g. machine wiped)
+    → then the data really is lost; there is no magic to bring it back.
+    That is why the app auto-backups into the zt-backups volume every 6 hours —
+    keep that volume safe and you are covered.
+
+SECURITY (what protects your data on the LAN)
+---------------------------------------------
+  - Every page + every API route needs this login (HttpOnly session cookie).
+  - Wrong password 6 times → that device is locked for 10 minutes.
+  - Change password anytime: Settings → Security.
+  - Sign out from the sidebar (bottom).
+  NOTE: protection works at the app level; an attacker still needs to be
+        able to reach this port — keep it to trusted people on your network,
+        and if you are extra careful, allow only your home sub-range in the
+        firewall.
+=========================================================================
