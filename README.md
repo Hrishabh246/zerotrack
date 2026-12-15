@@ -10,16 +10,20 @@ No cloud, no API keys, no subscriptions — all your data stays on **your** mach
 
 ## 🚀 Install in ONE command (no cloning, no building)
 
-The ready-to-run image is published automatically on every update:
+The ready-to-run image is published automatically on every update.
+Copy-paste one of these:
 
+**Podman** (Fedora/Nobara default):
 ```bash
-docker run -d --name zerotrack -p 9100:8080 \
-    -v zt-data:/data -v zt-backups:/backups \
-    --restart unless-stopped \
-    ghcr.io/hrishabh246/zerotrack
+podman run -d --name zerotrack -p 9100:8080 -v zt-data:/data -v zt-backups:/backups --restart unless-stopped ghcr.io/hrishabh246/zerotrack
 ```
 
-Then open **http://localhost:9100**. (Podman users: replace `docker` with `podman`.)
+**Docker:**
+```bash
+docker run -d --name zerotrack -p 9100:8080 -v zt-data:/data -v zt-backups:/backups --restart unless-stopped ghcr.io/hrishabh246/zerotrack
+```
+
+Then open **http://localhost:9100** (from other devices: `http://<machine-IP>:9100`).
 
 ## 🚀 Or get the source in 3 steps
 
