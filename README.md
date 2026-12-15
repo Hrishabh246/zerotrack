@@ -11,7 +11,7 @@ No cloud, no API keys, no subscriptions — all your data stays on **your** mach
 ## 🚀 Install in ONE command (no cloning, no building)
 
 The ready-to-run image is published automatically on every update.
-Copy-paste one of these:
+Copy-paste the command for your tool:
 
 **Podman** (Fedora/Nobara default):
 ```bash
@@ -30,15 +30,32 @@ Then open **http://localhost:9100** (from other devices: `http://<machine-IP>:91
 1. **Download** — click the green **Code** button → **Download ZIP**
    (or: `git clone https://github.com/Hrishabh246/zerotrack.git`)
 2. **Run** — in the folder, one command:
+
+   **Podman:**
    ```bash
-   docker compose up -d        # or:  podman compose up -d
+   podman compose up -d
    ```
+
+   **Docker:**
+   ```bash
+   docker compose up -d
+   ```
+
 3. **Open** — **http://localhost:9100** in your browser
    (from your phone / other devices: `http://<machine-IP>:9100`)
 
 > 💡 **Don't want to build?** Download a prebuilt image instead:
-> **Actions** tab → latest ✅ run → **Artifacts** → `zerotrack-image` →
-> then `docker load -i zerotrack-image.tar` (or `podman load`) and run it.
+> **Actions** tab → latest ✅ run → **Artifacts** → `zerotrack-image` → then load it:
+
+**Podman:**
+```bash
+podman load -i zerotrack-image.tar
+```
+
+**Docker:**
+```bash
+docker load -i zerotrack-image.tar
+```
 
 ## Screenshots
 
@@ -63,13 +80,22 @@ Then open **http://localhost:9100** (from other devices: `http://<machine-IP>:91
 
 You only need Docker **or** Podman (Fedora/Nobara ship Podman by default).
 
+**1. Get the source:**
 ```bash
-# 1. get the source
 git clone https://github.com/Hrishabh246/zerotrack.git
 cd zerotrack
+```
 
-# 2. one command — builds and starts (first time takes ~2-4 minutes)
-docker compose up -d        # or:  podman compose up -d
+**2. Build and start** (first time takes ~2-4 minutes):
+
+**Podman:**
+```bash
+podman compose up -d
+```
+
+**Docker:**
+```bash
+docker compose up -d
 ```
 
 Your data lives in the `zerotrack-data` volume and backups in
@@ -77,11 +103,28 @@ Your data lives in the `zerotrack-data` volume and backups in
 
 ### Plain Docker / Podman (no compose)
 
+**Build the image:**
+
+**Podman:**
 ```bash
-docker build -t zerotrack .        # or: podman build -t zerotrack .
-docker run -d --name zerotrack -p 9100:8080 \
-    -v zt-data:/data -v zt-backups:/backups \
-    --restart unless-stopped zerotrack
+podman build -t zerotrack .
+```
+
+**Docker:**
+```bash
+docker build -t zerotrack .
+```
+
+**Run it:**
+
+**Podman:**
+```bash
+podman run -d --name zerotrack -p 9100:8080 -v zt-data:/data -v zt-backups:/backups --restart unless-stopped zerotrack
+```
+
+**Docker:**
+```bash
+docker run -d --name zerotrack -p 9100:8080 -v zt-data:/data -v zt-backups:/backups --restart unless-stopped zerotrack
 ```
 
 📘 Full day-to-day guide (ports, firewall, stop/start, password reset,
@@ -89,11 +132,31 @@ complete removal): see **[HOW-TO-RUN.txt](HOW-TO-RUN.txt)**.
 
 ## 🔄 Update to the latest version
 
+**1. Download the new image:**
+
+**Podman:**
 ```bash
-podman pull ghcr.io/hrishabh246/zerotrack     # or: docker pull ...
-podman stop zerotrack && podman rm zerotrack  # remove old container
-# then run the install command again from the top of this page
+podman pull ghcr.io/hrishabh246/zerotrack
 ```
+
+**Docker:**
+```bash
+docker pull ghcr.io/hrishabh246/zerotrack
+```
+
+**2. Remove the old container:**
+
+**Podman:**
+```bash
+podman stop zerotrack && podman rm zerotrack
+```
+
+**Docker:**
+```bash
+docker stop zerotrack && docker rm zerotrack
+```
+
+**3. Run the install command again** from the top of this page.
 
 Your data is safe — it lives in the `zt-data` / `zt-backups` volumes,
 not in the container. Updating never touches it.
@@ -102,31 +165,93 @@ not in the container. Updating never touches it.
 
 Stopping is NOT deleting. To remove ZeroTrack **and all its data + backups**:
 
+**1. Remove the container:**
+
+**Podman:**
 ```bash
-# 1. remove the container
-podman stop zerotrack && podman rm zerotrack      # or: docker ...
+podman stop zerotrack && podman rm zerotrack
+```
 
-# 2. remove the storage (your database + backup ZIPs live here)
-podman volume rm zt-data zt-backups               # or: docker volume rm ...
+**Docker:**
+```bash
+docker stop zerotrack && docker rm zerotrack
+```
 
-# 3. (optional) free disk space — remove the downloaded image
-podman rmi ghcr.io/hrishabh246/zerotrack          # or: docker rmi ...
+**2. Remove the storage** (your database + backup ZIPs live here):
+
+**Podman:**
+```bash
+podman volume rm zt-data zt-backups
+```
+
+**Docker:**
+```bash
+docker volume rm zt-data zt-backups
+```
+
+**3. (Optional) Free disk space — remove the downloaded image:**
+
+**Podman:**
+```bash
+podman rmi ghcr.io/hrishabh246/zerotrack
+```
+
+**Docker:**
+```bash
+docker rmi ghcr.io/hrishabh246/zerotrack
 ```
 
 ⚠️ After step 2 your financial data is **gone forever** (no recovery).
 Download a backup ZIP first (Settings → Backups) if you might need it.
 
-Verify it's all gone:
+**Verify it's all gone** (both should show nothing):
+
+**Podman:**
 ```bash
-podman ps -a | grep zerotrack ; podman volume ls | grep zt-   # both should show nothing
+podman ps -a | grep zerotrack ; podman volume ls | grep zt-
+```
+
+**Docker:**
+```bash
+docker ps -a | grep zerotrack ; docker volume ls | grep zt-
 ```
 
 ## 🔁 Day-to-day commands
 
+**Stop:**
+
+**Podman:**
 ```bash
-podman stop zerotrack      # stop
-podman start zerotrack     # start (same port + data return)
-podman logs -f zerotrack   # watch logs
+podman stop zerotrack
+```
+
+**Docker:**
+```bash
+docker stop zerotrack
+```
+
+**Start** (same port + data return):
+
+**Podman:**
+```bash
+podman start zerotrack
+```
+
+**Docker:**
+```bash
+docker start zerotrack
+```
+
+**Watch logs:**
+
+**Podman:**
+```bash
+podman logs -f zerotrack
+```
+
+**Docker:**
+```bash
+docker logs -f zerotrack
 ```
 
 ## Run without Docker (Node.js)
